@@ -43,6 +43,17 @@ python3.12 setup_agent_room.py --claude --foundry-url "https://YOUR-HOST/openai/
 
 For a deployment-qualified Chat Completions URL, paste the entire URL including its `api-version`. For Responses, use the existing `/openai/v1/responses` URL. Use `--output-cap-field max_tokens` if that is the field your Chat Completions deployment supports. Add other deployments by rerunning with a distinct `--alias`. Run with `--config PATH` for a custom registry. With an existing configured registry you can simply run the setup command without provider flags to install, verify and register it.
 
+## Repeated approvals while waiting for a reply
+
+`wait_for_reply` checks the local transcript for up to 20 seconds. A slow model can require several waits. To persist approval for this one tool in Codex, add the following table to the **Codex user configuration** (`~/.codex/config.toml`, or `%USERPROFILE%\.codex\config.toml` on Windows with the default config directory). If the table already exists, edit its entry in place.
+
+```toml
+[mcp_servers.agent_room.tools.wait_for_reply]
+approval_mode = "approve"
+```
+
+Reload Codex or restart it and reopen the conversation. Agent Room also marks its wait, transcript, roster, model discovery and usage tools as read-only for clients that use MCP annotations. Workspace policy may still require approval. [Codex MCP approval settings](https://learn.chatgpt.com/docs/extend/mcp)
+
 ## Participants, limits and extensions
 
 - Ask Codex to call `list_models` to discover authorized sources and `invite_agents` with one seat per requested participant. Creating a roster is atomic and retryable. Existing individual creation and invitation tools remain available.

@@ -28,6 +28,8 @@ TOOLS = (
     "close_room",
 )
 
+READ_ONLY_TOOLS = {"list_models", "list_participants", "read_messages", "wait_for_reply", "get_usage"}
+
 
 def build_server(service, close=None):
     @asynccontextmanager
@@ -57,7 +59,8 @@ def build_server(service, close=None):
         ),
     )
     for name in TOOLS:
-        server.tool(getattr(service, name))
+        annotations = {"readOnlyHint": True, "openWorldHint": False} if name in READ_ONLY_TOOLS else None
+        server.tool(getattr(service, name), annotations=annotations)
     return server
 
 

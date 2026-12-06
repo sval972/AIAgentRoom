@@ -31,7 +31,11 @@ def test_installed_stdio_from_other_directory(tmp_path):
 
     async def scenario():
         async with connect() as client:
-            assert {t.name for t in await client.list_tools()} == set(TOOLS)
+            catalog = await client.list_tools()
+            assert {t.name for t in catalog} == set(TOOLS)
+            assert {t.name for t in catalog if t.annotations and t.annotations.readOnlyHint} == {
+                "list_models", "list_participants", "read_messages", "wait_for_reply", "get_usage"
+            }
             models = await client.call_tool("list_models", {})
             assert models.data["models"][0]["alias"] == "reviewer"
             result = await client.call_tool(
